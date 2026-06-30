@@ -1,4 +1,4 @@
-function missile_intercept_simulation()
+function missile_intercept()
     % Очистка окружения
     clear; clc; close all;
 
@@ -37,8 +37,8 @@ function missile_intercept_simulation()
     title('Симуляция перехвата: Пропорциональная навигация');
 
     % Создание графических объектов
-    h_tgt_trail = animatedline('Color', 'r', 'LineWidth', 1.5);
-    h_int_trail = animatedline('Color', 'b', 'LineWidth', 1.5);
+    h_tgt_trail = plot(nan, nan, 'Color', 'r', 'LineWidth', 1.5);
+    h_int_trail = plot(nan, nan, 'Color', 'b', 'LineWidth', 1.5);
     h_tgt_body  = plot(0, 0, 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 6);
     h_int_body  = plot(0, 0, 'b^', 'MarkerFaceColor', 'b', 'MarkerSize', 6);
 
@@ -48,6 +48,10 @@ function missile_intercept_simulation()
     % --- ГЛАВНЫЙ ЦИКЛ ---
     is_intercepted = false;
     hit_ground = false;
+
+    % Хранение истории позиций
+    tgt_hist_x = []; tgt_hist_y = [];
+    int_hist_x = []; int_hist_y = [];
 
     for t = 0:dt:max_time
         % 1. Расчет физики ЦЕЛИ (Баллистика)
@@ -131,8 +135,13 @@ function missile_intercept_simulation()
         end
 
         % 5. Отрисовка
-        addpoints(h_tgt_trail, tgt_pos(1), tgt_pos(2));
-        addpoints(h_int_trail, int_pos(1), int_pos(2));
+        tgt_hist_x = [tgt_hist_x, tgt_pos(1)];
+        tgt_hist_y = [tgt_hist_y, tgt_pos(2)];
+        int_hist_x = [int_hist_x, int_pos(1)];
+        int_hist_y = [int_hist_y, int_pos(2)];
+
+        set(h_tgt_trail, 'XData', tgt_hist_x, 'YData', tgt_hist_y);
+        set(h_int_trail, 'XData', int_hist_x, 'YData', int_hist_y);
 
         set(h_tgt_body, 'XData', tgt_pos(1), 'YData', tgt_pos(2));
         set(h_int_body, 'XData', int_pos(1), 'YData', int_pos(2));
@@ -141,7 +150,7 @@ function missile_intercept_simulation()
         title(sprintf('Time: %.2f s | Dist: %.1f m | G-load: %.1f g', ...
               t, dist, abs(a_lateral_mag)/9.81));
 
-        drawnow limitrate; % Отрисовка
+        drawnow; % Отрисовка
 
         % Небольшая пауза для "кинематографичности", если компьютер слишком быстрый
         % pause(0.01);
